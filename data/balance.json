@@ -1,0 +1,24 @@
+{
+  "start_nerves": 70,
+  "start_money": 100,
+  "energy": 3,
+  "rest_heal": 0.3,
+  "card_rarity_weights": {"common": 60, "uncommon": 32, "rare": 8},
+  "rewards": {
+    "battle": {"money": [30, 40]},
+    "elite": {"money": [55, 70], "relic": true},
+    "boss": {"money": [100, 100], "relic": true, "heal_pct": 1.0}
+  },
+  "shop": {
+    "card": {"common": 45, "uncommon": 70, "rare": 130},
+    "relic": [120, 180],
+    "remove": 60,
+    "remove_step": 20,
+    "tutor": 80,
+    "tutor_step": 20,
+    "lunch_price": 35,
+    "lunch_heal": 15
+  },
+  "hp_mult": {"1": 1.0, "2": 1.0, "3": 1.0, "4": 1.0},
+  "easy": {"hp_mult": 0.7, "stress_mult": 0.75}
+}

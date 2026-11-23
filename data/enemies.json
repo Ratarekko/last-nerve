@@ -1,0 +1,329 @@
+{
+  "enemies": [
+    {"id": "homework", "flavor": "Задали на завтра. Тобто на сьогодні вночі.", "name": "Домашнє завдання", "tier": "normal", "chapter": 1, "hp": [12, 16],
+     "art": {"shape": "sheet", "color": [246, 236, 200], "size": 0.8},
+     "moves": {
+       "exercise": {"name": "Вправа", "effects": [{"type": "stress", "value": 6}]},
+       "two_exercises": {"name": "Ще дві вправи підряд", "effects": [{"type": "stress", "value": 8}]}
+     },
+     "pattern": {"type": "random", "weights": {"exercise": 65, "two_exercises": 35}}},
+
+    {"id": "lab", "flavor": "Методичка 2004 року, обладнання – 1987-го.", "name": "Лабораторна", "tier": "normal", "chapter": 1, "hp": [24, 28],
+     "art": {"shape": "binder", "color": [150, 200, 160], "size": 0.95},
+     "moves": {
+       "experiment": {"name": "Експеримент", "effects": [{"type": "stress", "value": 9}]},
+       "postpone": {"name": "Відкладає дедлайн", "effects": [{"type": "block", "value": 8}, {"type": "stress", "value": 4}]}
+     },
+     "pattern": {"type": "cycle", "order": ["experiment", "postpone"]}},
+
+    {"id": "test", "flavor": "Варіант А, варіант Б і варіант «а що, так можна було?».", "name": "Тест", "tier": "normal", "chapter": 1, "hp": [20, 24],
+     "art": {"shape": "checklist", "color": [210, 225, 245], "size": 0.9},
+     "moves": {
+       "surprise": {"name": "Неочікуване питання", "effects": [{"type": "apply_status", "status": "panic", "value": 2, "target": "player"}, {"type": "stress", "value": 3}]},
+       "timer": {"name": "Час минає", "effects": [{"type": "stress", "value": 10}]},
+       "options": {"name": "Варіанти відповідей", "effects": [{"type": "stress", "value": 8}]}
+     },
+     "pattern": {"type": "cycle", "order": ["surprise", "timer", "options"]}},
+
+    {"id": "colloquium", "flavor": "Як екзамен, тільки посеред семестру і без попередження.", "name": "Колоквіум", "tier": "elite", "chapter": 1, "hp": [52, 56],
+     "art": {"shape": "stack", "color": [240, 200, 150], "size": 1.1},
+     "moves": {
+       "survey": {"name": "Фронтальне опитування", "effects": [{"type": "stress", "value": 12}]},
+       "extra": {"name": "Додаткове питання", "effects": [{"type": "add_card", "card": "procrastination", "pile": "discard", "count": 2}, {"type": "block", "value": 10}]},
+       "hard": {"name": "Складне питання", "effects": [{"type": "stress", "value": 15}]}
+     },
+     "pattern": {"type": "cycle", "order": ["survey", "extra", "hard"]}},
+
+    {"id": "control", "flavor": "Перша задача з лекції. Решта – з паралельного всесвіту.", "name": "Контрольна", "tier": "elite", "chapter": 1, "hp": [62, 66],
+     "art": {"shape": "sheet", "color": [245, 180, 170], "size": 1.15, "horns": true},
+     "moves": {
+       "task": {"name": "Задача", "effects": [{"type": "stress", "value": 11}]},
+       "double": {"name": "Подвійний варіант", "effects": [{"type": "stress", "value": 18}]}
+     },
+     "pattern": {"type": "cycle", "order": ["task", "task", "double"]}},
+
+    {"id": "exam_math", "flavor": "Кажуть, хтось колись склав його з першого разу. Кажуть.", "name": "Екзамен з вищої математики", "tier": "boss", "chapter": 1, "hp": 120,
+     "art": {"shape": "exam", "color": [200, 210, 240], "size": 1.45, "symbol": "∫"},
+     "moves": {
+       "integral": {"name": "Інтеграл", "effects": [{"type": "stress", "value": 12}]},
+       "proof": {"name": "Задача на доведення", "effects": [{"type": "block", "value": 15}, {"type": "stress", "value": 6}]},
+       "theorem": {"name": "Теорема без доведення", "effects": [{"type": "apply_status", "status": "panic", "value": 2, "target": "player"}, {"type": "stress", "value": 7}]},
+       "ticket_integral": {"name": "Білет: потрійний інтеграл", "effects": [{"type": "stress", "value": 24}]},
+       "ticket_fourier": {"name": "Білет: ряди Фур'є", "effects": [{"type": "stress", "value": 18}]},
+       "ticket_limits": {"name": "Білет: границі", "effects": [{"type": "block", "value": 20}, {"type": "apply_status", "status": "pressure", "value": 3, "target": "self"}]},
+       "ticket_diff": {"name": "Білет: диференціали", "effects": [{"type": "add_card", "card": "sleepless", "pile": "draw", "count": 2}, {"type": "stress", "value": 10}]}
+     },
+     "pattern": {"type": "cycle", "order": ["integral", "proof", "theorem"]},
+     "every": {"n": 3, "moves": ["ticket_integral", "ticket_fourier", "ticket_limits", "ticket_diff"]}},
+
+    {"id": "online_lecture", "flavor": "Камера вимкнена, мікрофон вимкнений, студент – теж.", "name": "Онлайн-пара", "tier": "normal", "chapter": 2, "hp": [24, 28],
+     "art": {"shape": "screen", "color": [170, 205, 240], "size": 0.95},
+     "moves": {
+       "screen_share": {"name": "Демонстрація екрана", "effects": [{"type": "block", "value": 8}, {"type": "stress", "value": 5}]},
+       "mute": {"name": "«Вас не чути!»", "effects": [{"type": "stress", "value": 9}]},
+       "cold_call": {"name": "«А що скаже студент без камери?»", "effects": [{"type": "apply_status", "status": "panic", "value": 2, "target": "player"}, {"type": "stress", "value": 4}]}
+     },
+     "pattern": {"type": "cycle", "order": ["screen_share", "mute", "cold_call"]}},
+
+    {"id": "moodle_test", "flavor": "Одна спроба, 20 хвилин, 40 питань і жодної кнопки «Назад».", "name": "Тест у Мудлі", "tier": "normal", "chapter": 2, "hp": [24, 28],
+     "art": {"shape": "checklist", "color": [250, 215, 160], "size": 0.9},
+     "statuses": {"approaching": 1},
+     "moves": {
+       "question": {"name": "Питання без кнопки «Назад»", "effects": [{"type": "stress", "value": 7}]},
+       "timer": {"name": "Залишилось 2 хвилини", "effects": [{"type": "apply_status", "status": "panic", "value": 1, "target": "player"}, {"type": "stress", "value": 5}]}
+     },
+     "pattern": {"type": "cycle", "order": ["question", "timer"]}},
+
+    {"id": "self_study", "flavor": "«Цю тему ви опрацюєте самостійно». І цю. І ще ось ці дев'ять.", "name": "Самостійна робота", "tier": "normal", "chapter": 2, "hp": [32, 36],
+     "art": {"shape": "stack", "color": [220, 232, 200], "size": 1.0},
+     "moves": {
+       "topic": {"name": "Тема на самоопрацювання", "effects": [{"type": "stress", "value": 10}]},
+       "links": {"name": "Список із 12 посилань", "effects": [{"type": "add_card", "card": "procrastination", "pile": "discard"}, {"type": "block", "value": 8}]}
+     },
+     "pattern": {"type": "cycle", "order": ["topic", "links"]}},
+
+    {"id": "virtual_lab", "flavor": "Обладнання – на відео 2009 року, звіт – у форматі, який придумали вчора.", "name": "Віртуальна лабораторна", "tier": "normal", "chapter": 2, "hp": [28, 32],
+     "art": {"shape": "binder", "color": [160, 210, 200], "size": 0.95},
+     "moves": {
+       "crash": {"name": "Симулятор вилетів", "effects": [{"type": "stress", "value": 11}]},
+       "pdf": {"name": "«Звіт у PDF, а не DOCX»", "effects": [{"type": "block", "value": 7}, {"type": "stress", "value": 6}]}
+     },
+     "pattern": {"type": "random", "weights": {"crash": 55, "pdf": 45}}},
+
+    {"id": "chat_message", "flavor": "Сорок повідомлень «+» і одне «а що задали?» о третій ночі.", "name": "Повідомлення в чаті", "tier": "minion", "chapter": 2, "minion": true, "hp": [9, 11],
+     "art": {"shape": "bubble", "color": [200, 228, 250], "size": 0.6, "symbol": "…"},
+     "moves": {
+       "ping": {"name": "Сповіщення", "effects": [{"type": "stress", "value": 4}]},
+       "voice": {"name": "Голосове на 9 хвилин", "effects": [{"type": "apply_status", "status": "panic", "value": 1, "target": "player"}, {"type": "stress", "value": 2}]}
+     },
+     "pattern": {"type": "random", "weights": {"ping": 60, "voice": 40}}},
+
+    {"id": "proctoring", "flavor": "Стежить за кожним рухом очей. Моргнув – значить, списуєш.", "name": "Прокторинг", "tier": "elite", "chapter": 2, "hp": [72, 78],
+     "art": {"shape": "screen", "color": [240, 175, 160], "size": 1.15, "horns": true},
+     "statuses": {"pedant": 1},
+     "moves": {
+       "room": {"name": "«Покажіть кімнату камерою»", "effects": [{"type": "apply_status", "status": "panic", "value": 2, "target": "player"}, {"type": "stress", "value": 6}]},
+       "flag": {"name": "Підозріла активність", "effects": [{"type": "stress", "value": 14}]},
+       "freeze": {"name": "Відео зависло", "effects": [{"type": "block", "value": 14}]}
+     },
+     "pattern": {"type": "cycle", "order": ["room", "flag", "freeze", "flag"]}},
+
+    {"id": "group_project", "flavor": "П'ятеро в команді. Працює один. Вгадай, хто.", "name": "Груповий проєкт", "tier": "elite", "chapter": 2, "hp": [66, 72],
+     "art": {"shape": "stack", "color": [200, 190, 240], "size": 1.15, "horns": true},
+     "moves": {
+       "edit": {"name": "Хтось видалив твій розділ", "effects": [{"type": "apply_status", "status": "panic", "value": 1, "target": "player"}, {"type": "stress", "value": 9}]},
+       "ghost": {"name": "Команда «не в мережі»", "effects": [{"type": "add_card", "card": "procrastination", "pile": "draw", "count": 2}, {"type": "block", "value": 10}]},
+       "due": {"name": "Здача сьогодні о 23:59", "effects": [{"type": "stress", "value": 17}]}
+     },
+     "pattern": {"type": "cycle", "order": ["edit", "ghost", "due"]}},
+
+    {"id": "online_exam", "flavor": "Екзамен з дому. Звучить як мрія, поки не попросять показати руки.", "name": "Онлайн-екзамен", "tier": "boss", "chapter": 2,
+     "art": {"shape": "screen", "color": [120, 170, 230], "size": 1.45},
+     "phases": [
+       {"phase_name": "Підключення", "hp": 90,
+        "moves": {
+          "camera": {"name": "«Увімкніть камеру»", "effects": [{"type": "apply_status", "status": "panic", "value": 2, "target": "player"}, {"type": "stress", "value": 6}]},
+          "unmute": {"name": "«Ви на мʼюті!»", "effects": [{"type": "stress", "value": 13}]},
+          "lag": {"name": "Звук відстає на 5 секунд", "effects": [{"type": "block", "value": 14}, {"type": "stress", "value": 6}]},
+          "kick": {"name": "Вас викинуло з конференції", "effects": [{"type": "stress", "value": 20}]}
+        },
+        "pattern": {"type": "cycle", "order": ["camera", "unmute", "lag"]},
+        "every": {"n": 4, "moves": ["kick"], "label": "Вилет"}},
+       {"phase_name": "Білети в чаті", "hp": 80, "opening": ["tickets"],
+        "moves": {
+          "tickets": {"name": "Білети в приватні", "effects": [{"type": "summon", "enemy": "chat_message", "count": 2}, {"type": "block", "value": 10}]},
+          "oral": {"name": "«Відповідайте усно, без конспекту»", "effects": [{"type": "stress", "value": 15}]},
+          "hands": {"name": "«Покажіть руки»", "effects": [{"type": "apply_status", "status": "panic", "value": 2, "target": "player"}, {"type": "stress", "value": 5}]},
+          "more": {"name": "Ще одне повідомлення", "effects": [{"type": "summon", "enemy": "chat_message", "count": 1}, {"type": "block", "value": 8}]}
+        },
+        "pattern": {"type": "cycle", "order": ["oral", "hands", "more"]}}
+     ]},
+
+    {"id": "essay", "flavor": "Двадцять сторінок про те, що можна сказати одним реченням.", "name": "Реферат", "tier": "normal", "chapter": 3, "hp": [36, 40],
+     "art": {"shape": "stack", "color": [235, 225, 200], "size": 1.0},
+     "moves": {
+       "water": {"name": "Вода в тексті", "effects": [{"type": "add_card", "card": "procrastination", "pile": "discard"}, {"type": "stress", "value": 7}]},
+       "pages": {"name": "Двадцять сторінок", "effects": [{"type": "stress", "value": 13}]}
+     },
+     "pattern": {"type": "cycle", "order": ["water", "pages"]}},
+
+    {"id": "deadline", "flavor": "Чим ближче, тим голосніше цокає. Не затягуй.", "name": "Дедлайн", "tier": "normal", "chapter": 3, "hp": [40, 44],
+     "art": {"shape": "clock", "color": [240, 120, 110], "size": 1.0},
+     "statuses": {"approaching": 2},
+     "moves": {
+       "tick": {"name": "Тік-так", "effects": [{"type": "stress", "value": 6}]}
+     },
+     "pattern": {"type": "cycle", "order": ["tick"]}},
+
+    {"id": "practical", "flavor": "Завжди приходить з другом і завжди йому допомагає.", "name": "Практична", "tier": "normal", "chapter": 3, "hp": [36, 40],
+     "art": {"shape": "binder", "color": [190, 170, 230], "size": 0.95},
+     "moves": {
+       "calc": {"name": "Розрахунок", "effects": [{"type": "stress", "value": 10}]},
+       "help": {"name": "Допомагає домашньому", "effects": [{"type": "heal_ally", "value": 12}, {"type": "block_ally", "value": 6}]}
+     },
+     "pattern": {"type": "random", "weights": {"calc": 55, "help": 45}}},
+
+    {"id": "homework_hard", "flavor": "Те саме домашнє, але тепер зі зірочкою.", "name": "Домашнє завдання", "tier": "normal", "chapter": 3, "hp": [26, 30],
+     "art": {"shape": "sheet", "color": [246, 226, 180], "size": 0.85},
+     "moves": {
+       "exercise": {"name": "Вправа", "effects": [{"type": "stress", "value": 9}]},
+       "two_exercises": {"name": "Ще дві вправи підряд", "effects": [{"type": "stress", "value": 12}]}
+     },
+     "pattern": {"type": "random", "weights": {"exercise": 60, "two_exercises": 40}}},
+
+    {"id": "module", "flavor": "Мовчки накопичує бали, а потім б'є з усієї сили.", "name": "Модульна контрольна", "tier": "elite", "chapter": 3, "hp": [92, 98],
+     "art": {"shape": "exam", "color": [250, 200, 120], "size": 1.2, "symbol": "M", "horns": true},
+     "moves": {
+       "points": {"name": "Накопичує бали", "effects": [{"type": "block", "value": 16}]},
+       "points2": {"name": "Ще більше балів", "effects": [{"type": "block", "value": 14}, {"type": "apply_status", "status": "pressure", "value": 2, "target": "self"}]},
+       "strike": {"name": "Модульна!", "effects": [{"type": "stress", "value": 28}]}
+     },
+     "pattern": {"type": "cycle", "order": ["points", "points2", "strike"]}},
+
+    {"id": "session_week", "flavor": "Сім днів, дев'ять заліків. Математика сесії.", "name": "Заліковий тиждень", "tier": "elite", "chapter": 3, "hp": [84, 88],
+     "art": {"shape": "calendar", "color": [240, 160, 140], "size": 1.15},
+     "statuses": {"approaching": 1},
+     "moves": {
+       "credit": {"name": "Залік", "effects": [{"type": "stress", "value": 16}]},
+       "retake": {"name": "Перездача", "effects": [{"type": "add_card", "card": "debt", "pile": "draw"}, {"type": "block", "value": 12}]}
+     },
+     "pattern": {"type": "cycle", "order": ["credit", "retake"]}},
+
+    {"id": "question", "flavor": "«А можна уточнити?» – і так шість разів.", "name": "Питання комісії", "tier": "minion", "chapter": 3, "minion": true, "hp": [14, 16],
+     "art": {"shape": "bubble", "color": [250, 230, 160], "size": 0.65},
+     "moves": {
+       "ask": {"name": "Питання", "effects": [{"type": "stress", "value": 5}]},
+       "tricky": {"name": "Каверзне питання", "effects": [{"type": "apply_status", "status": "panic", "value": 1, "target": "player"}, {"type": "stress", "value": 3}]}
+     },
+     "pattern": {"type": "random", "weights": {"ask": 60, "tricky": 40}}},
+
+    {"id": "coursework_defense", "flavor": "Регламент – 8 ходів. Комісія вже позіхає.", "name": "Захист курсової", "tier": "boss", "chapter": 3,
+     "art": {"shape": "book", "color": [120, 160, 220], "size": 1.45, "symbol": "К"},
+     "phases": [
+       {"phase_name": "Доповідь", "hp": 110, "turn_limit": 8, "limit_move": "timeout",
+        "moves": {
+          "slide": {"name": "Слайд з формулами", "effects": [{"type": "stress", "value": 13}]},
+          "chart": {"name": "Графік без підписів", "effects": [{"type": "block", "value": 14}, {"type": "stress", "value": 8}]},
+          "animation": {"name": "Демонстрація екрана не працює", "effects": [{"type": "apply_status", "status": "panic", "value": 2, "target": "player"}, {"type": "stress", "value": 6}]},
+          "timeout": {"name": "Регламент вичерпано!", "effects": [{"type": "stress", "value": 30}]}
+        },
+        "pattern": {"type": "cycle", "order": ["slide", "chart", "animation"]}},
+       {"phase_name": "Питання комісії", "hp": 90,
+        "opening": ["invite"],
+        "moves": {
+          "invite": {"name": "Запросити комісію", "effects": [{"type": "summon", "enemy": "question", "count": 2}, {"type": "block", "value": 10}]},
+          "clarify": {"name": "Уточнення", "effects": [{"type": "stress", "value": 12}]},
+          "more": {"name": "Ще питання", "effects": [{"type": "summon", "enemy": "question", "count": 1}, {"type": "block", "value": 12}]},
+          "why": {"name": "Чому саме так?", "effects": [{"type": "stress", "value": 14}]}
+        },
+        "pattern": {"type": "cycle", "order": ["clarify", "more", "why"]}}
+     ]},
+
+    {"id": "practice_report", "flavor": "Підписи, КЕП, що не працює з першого разу, і щоденник практики, заповнений за одну ніч.", "name": "Звіт з практики", "tier": "normal", "chapter": 4, "hp": [64, 70],
+     "art": {"shape": "binder", "color": [170, 200, 220], "size": 1.1},
+     "moves": {
+       "chapter": {"name": "Розділ звіту", "effects": [{"type": "stress", "value": 15}]},
+       "signatures": {"name": "Підпис керівника практики", "effects": [{"type": "add_card", "card": "sleepless", "pile": "discard"}, {"type": "block", "value": 12}]},
+       "appendix": {"name": "Додатки на 40 сторінок", "effects": [{"type": "add_card", "card": "procrastination", "pile": "discard"}, {"type": "stress", "value": 11}]}
+     },
+     "pattern": {"type": "cycle", "order": ["chapter", "signatures", "appendix"]}},
+
+    {"id": "normcontrol", "flavor": "Поля 2 см. Ні, не 1,9. Переробляй.", "name": "Нормоконтроль", "tier": "normal", "chapter": 4, "hp": [50, 54],
+     "art": {"shape": "stamp", "color": [220, 140, 130], "size": 1.0},
+     "statuses": {"pedant": 2},
+     "moves": {
+       "margins": {"name": "Поля 2 см", "effects": [{"type": "stress", "value": 11}]},
+       "font": {"name": "Шрифт 14, інтервал 1.5", "effects": [{"type": "block", "value": 10}, {"type": "stress", "value": 7}]}
+     },
+     "pattern": {"type": "cycle", "order": ["margins", "font"]}},
+
+    {"id": "antiplagiat", "flavor": "Унікальність 12%. Навіть твоє ім'я – плагіат.", "name": "Антиплагіат", "tier": "normal", "chapter": 4, "hp": [48, 52],
+     "art": {"shape": "magnifier", "color": [200, 230, 220], "size": 1.0},
+     "statuses": {"antiplagiat": 4},
+     "moves": {
+       "check": {"name": "Перевірка унікальності", "effects": [{"type": "apply_status", "status": "panic", "value": 2, "target": "player"}, {"type": "stress", "value": 7}]},
+       "match": {"name": "Збіг 40%", "effects": [{"type": "stress", "value": 14}]}
+     },
+     "pattern": {"type": "cycle", "order": ["check", "match", "match"]}},
+
+    {"id": "predefense", "flavor": "Генеральна репетиція провалу. Або успіху – як пощастить.", "name": "Передзахист", "tier": "elite", "chapter": 4,
+     "art": {"shape": "book", "color": [150, 120, 180], "size": 1.2, "symbol": "П", "horns": true},
+     "phases": [
+       {"phase_name": "Підготовка", "hp": 80,
+        "moves": {
+          "prepare": {"name": "Готує зауваження", "effects": [{"type": "block", "value": 18}, {"type": "stress", "value": 6}]},
+          "remark": {"name": "Зауваження", "effects": [{"type": "add_card", "card": "conscience", "pile": "discard"}, {"type": "stress", "value": 10}]}
+        },
+        "pattern": {"type": "cycle", "order": ["prepare", "remark"]}},
+       {"phase_name": "Розгром", "hp": 70,
+        "moves": {
+          "review": {"name": "Розгромна рецензія", "effects": [{"type": "stress", "value": 18}]},
+          "pressure": {"name": "Тиск комісії", "effects": [{"type": "apply_status", "status": "pressure", "value": 3, "target": "self"}, {"type": "stress", "value": 10}]}
+        },
+        "pattern": {"type": "cycle", "order": ["review", "pressure"]}}
+     ]},
+
+    {"id": "reviewer", "flavor": "Читає уважно. Дуже уважно. Підозріло уважно.", "name": "Рецензент", "tier": "elite", "chapter": 4, "hp": [118, 124],
+     "art": {"shape": "stamp", "color": [180, 120, 110], "size": 1.2, "horns": true},
+     "statuses": {"pedant": 1},
+     "moves": {
+       "read": {"name": "Уважно читає", "effects": [{"type": "block", "value": 15}, {"type": "apply_status", "status": "pressure", "value": 2, "target": "self"}]},
+       "red_pen": {"name": "Червона ручка", "effects": [{"type": "apply_status", "status": "panic", "value": 1, "target": "player"}, {"type": "stress", "value": 12}]},
+       "verdict": {"name": "Висновок", "effects": [{"type": "stress", "value": 18}]}
+     },
+     "pattern": {"type": "cycle", "order": ["read", "red_pen", "verdict"]}},
+
+    {"id": "diploma_defense", "flavor": "Чотири роки зводились до цих п'ятнадцяти хвилин.", "name": "Захист диплома", "tier": "boss", "chapter": 4,
+     "art": {"shape": "book", "color": [60, 80, 140], "size": 1.55, "symbol": "Д"},
+     "phases": [
+       {"phase_name": "Доповідь", "hp": 140,
+        "moves": {
+          "intro": {"name": "Вступ", "effects": [{"type": "stress", "value": 15}]},
+          "relevance": {"name": "Актуальність теми", "effects": [{"type": "block", "value": 20}, {"type": "stress", "value": 8}]},
+          "conclusions": {"name": "Висновки", "effects": [{"type": "stress", "value": 18}]}
+        },
+        "pattern": {"type": "cycle", "order": ["intro", "relevance", "conclusions"]}},
+       {"phase_name": "Питання", "hp": 110, "opening": ["invite"],
+        "moves": {
+          "invite": {"name": "Слово комісії", "effects": [{"type": "summon", "enemy": "question", "count": 2}, {"type": "block", "value": 12}]},
+          "head": {"name": "Питання голови", "effects": [{"type": "stress", "value": 17}]},
+          "secretary": {"name": "Питання секретаря", "effects": [{"type": "summon", "enemy": "question", "count": 1}, {"type": "apply_status", "status": "panic", "value": 2, "target": "player"}]},
+          "extra": {"name": "Додаткові питання", "effects": [{"type": "apply_status", "status": "panic", "value": 1, "target": "player"}, {"type": "stress", "value": 14}]}
+        },
+        "pattern": {"type": "cycle", "order": ["head", "secretary", "extra"]}},
+       {"phase_name": "Слово рецензента", "hp": 100, "statuses": {"approaching": 3},
+        "moves": {
+          "remark": {"name": "Зауваження рецензента", "effects": [{"type": "stress", "value": 11}]},
+          "rework": {"name": "Рекомендація доопрацювати", "effects": [{"type": "add_card", "card": "conscience", "pile": "draw"}, {"type": "stress", "value": 7}]}
+        },
+        "pattern": {"type": "cycle", "order": ["remark", "remark", "rework"]}}
+     ]}
+  ],
+
+  "encounters": {
+    "1": {
+      "easy": [["homework"], ["lab"], ["homework", "homework"]],
+      "normal": [["lab", "homework"], ["test"], ["test", "homework"], ["homework", "homework", "homework"], ["lab", "test"]],
+      "elite": [["control"], ["colloquium"]],
+      "boss": ["exam_math"]
+    },
+    "2": {
+      "easy": [["online_lecture"], ["moodle_test"], ["self_study"]],
+      "normal": [["online_lecture", "chat_message"], ["virtual_lab", "moodle_test"], ["self_study", "chat_message", "chat_message"], ["online_lecture", "virtual_lab"], ["moodle_test", "chat_message"], ["self_study", "online_lecture"]],
+      "elite": [["proctoring"], ["group_project"]],
+      "boss": ["online_exam"]
+    },
+    "3": {
+      "easy": [["essay"], ["deadline"], ["homework_hard", "homework_hard"]],
+      "normal": [["practical", "homework_hard"], ["essay", "homework_hard"], ["deadline", "homework_hard"], ["essay", "deadline"], ["practical", "deadline"]],
+      "elite": [["module"], ["session_week"]],
+      "boss": ["coursework_defense"]
+    },
+    "4": {
+      "easy": [["practice_report"], ["normcontrol", "question"], ["antiplagiat"]],
+      "normal": [["normcontrol", "antiplagiat"], ["practice_report", "question"], ["antiplagiat", "practice_report"], ["normcontrol", "practice_report"]],
+      "elite": [["predefense"], ["reviewer"]],
+      "boss": ["diploma_defense"]
+    }
+  }
+}
