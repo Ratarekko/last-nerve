@@ -1,0 +1,12 @@
+[
+  {"id": "programmer", "name": "Програміст", "icon": "code", "color": [84, 146, 210],
+   "desc": "Багато дешевих карт, добір і комбо. Перемагає кількістю дій за хід.",
+   "nerves": 70, "money": 100,
+   "deck": ["notes", "notes", "notes", "notes", "excuse", "excuse", "excuse", "excuse", "hotkey", "debug"],
+   "relics": ["mech_keyboard"]},
+  {"id": "economist", "name": "Економіст", "icon": "chart", "color": [98, 170, 108],
+   "desc": "Накопичує стипендію. Сила фірмових карт залежить від кількості ₴.",
+   "nerves": 75, "money": 120,
+   "deck": ["notes", "notes", "notes", "notes", "excuse", "excuse", "excuse", "excuse", "investment", "tutor"],
+   "relics": ["calculator"]}
+]
