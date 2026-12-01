@@ -48,12 +48,27 @@ def draw_wrapped(surf, s, rect, size=20, color=theme.INK, bold=False, align="lef
     return total
 
 
+_shadows = {}
+SHADOW_BLUR = 7
+
+
 def shadow_rect(surf, rect, radius=12, offset=(0, 5), alpha=70):
+    """М'яка розмита тінь під панеллю; готові тіні кешуються за розміром."""
     rect = pygame.Rect(rect).move(offset)
-    s = pygame.Surface((rect.w + 12, rect.h + 12), pygame.SRCALPHA)
-    pygame.draw.rect(s, (0, 0, 0, alpha // 2), (0, 0, rect.w + 12, rect.h + 12), border_radius=radius + 6)
-    pygame.draw.rect(s, (0, 0, 0, alpha), (6, 6, rect.w, rect.h), border_radius=radius)
-    surf.blit(s, (rect.x - 6, rect.y - 6))
+    m = SHADOW_BLUR * 2
+    key = (rect.w, rect.h, radius, alpha)
+    s = _shadows.get(key)
+    if s is None:
+        if len(_shadows) > 256:
+            _shadows.clear()
+        w, h = rect.w + 2 * m, rect.h + 2 * m
+        s = pygame.Surface((w, h), pygame.SRCALPHA)
+        pygame.draw.rect(s, (0, 0, 0, min(255, int(alpha * 1.3))), (m, m, rect.w, rect.h), border_radius=radius)
+        # розмивається зменшена вчетверо копія: так у десятки разів швидше, а на око – те саме
+        small = pygame.transform.smoothscale(s, (max(1, w // 4), max(1, h // 4)))
+        s = pygame.transform.smoothscale(pygame.transform.gaussian_blur(small, 2, False), (w, h))
+        _shadows[key] = s
+    surf.blit(s, (rect.x - m, rect.y - m))
 
 
 _veils = {}
