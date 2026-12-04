@@ -1,6 +1,8 @@
+import ctypes
 import json
 import os
 import random
+import warnings
 
 import pygame
 
@@ -35,12 +37,18 @@ class App:
     FADE = 0.22
 
     def __init__(self, title="На нервах"):
+        # Windows з масштабом екрана 125–150 % інакше сам розтягує вікно, і картинка
+        # стає розмитою, а на весь екран – ще й меншої роздільності, ніж монітор.
+        # Так гра бачить справжні пікселі екрана і масштабує себе з плавним згладжуванням.
+        os.environ.setdefault("SDL_WINDOWS_DPI_AWARENESS", "permonitorv2")
+        os.environ.setdefault("SDL_RENDER_SCALE_QUALITY", "linear")
         pygame.mixer.pre_init(44100, -16, 2, 512)
         pygame.init()
         self.settings = Settings.load()
         flags = pygame.SCALED | pygame.RESIZABLE
         self.screen = pygame.display.set_mode((theme.WIDTH, theme.HEIGHT), flags, vsync=1)
         pygame.display.set_caption(title)
+        self._fit_window_to_dpi()
         if self.settings.get("fullscreen"):
             pygame.display.toggle_fullscreen()
         self.canvas = pygame.Surface((theme.WIDTH, theme.HEIGHT))
@@ -54,6 +62,43 @@ class App:
         self.shake_time = 0.0
         self.shake_power = 0.0
         self.dt = 0.0
+
+    def _fit_window_to_dpi(self):
+        """Збільшує вікно відповідно до масштабу Windows (125 % → 1600×900).
+
+        Без цього вікно 1280×720 на такому екрані виглядало б дрібним. Розмір змінюємо
+        через саме вікно, а не через SDL_WINDOWS_DPI_SCALING: з тією підказкою
+        pygame.mouse.get_pos() і координати подій миші розходяться.
+
+        У вікні pygame (SCALED) масштабує картинку лише в ціле число разів, тож на
+        1600×900 гра стояла б у чорній рамці. Тому вимикаємо цілочисельний масштаб
+        у рендерері SDL; pygame вмикає його знову після виходу з повного екрана.
+        Якщо щось із цього недоступно, вікно лишається звичайного розміру.
+        """
+        if not hasattr(ctypes, "windll"):
+            return
+        try:
+            hwnd = pygame.display.get_wm_info()["window"]
+            scale = ctypes.windll.user32.GetDpiForWindow(hwnd) / 96
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", DeprecationWarning)
+                window = pygame.Window.from_display_module()
+            sdl = ctypes.CDLL(os.path.join(os.path.dirname(pygame.__file__), "SDL2.dll"))
+            sdl.SDL_GetWindowFromID.restype = ctypes.c_void_p
+            sdl.SDL_GetRenderer.argtypes = [ctypes.c_void_p]
+            sdl.SDL_GetRenderer.restype = ctypes.c_void_p
+            sdl.SDL_RenderSetIntegerScale.argtypes = [ctypes.c_void_p, ctypes.c_int]
+            renderer = sdl.SDL_GetRenderer(sdl.SDL_GetWindowFromID(window.id))
+        except (KeyError, AttributeError, OSError, pygame.error):
+            return
+        w, h = round(theme.WIDTH * scale), round(theme.HEIGHT * scale)
+        dw, dh = pygame.display.get_desktop_sizes()[0]
+        if not renderer or scale <= 1 or w > dw or h > dh - 80:   # 80 px – на панель задач і заголовок
+            return
+        if sdl.SDL_RenderSetIntegerScale(renderer, 0) != 0:
+            return
+        window.size = (w, h)
+        window.position = pygame.WINDOWPOS_CENTERED
 
     @property
     def scene(self):
@@ -110,6 +155,8 @@ class App:
     def toggle_fullscreen(self):
         pygame.display.toggle_fullscreen()
         self.settings["fullscreen"] = not self.settings.get("fullscreen")
+        if not self.settings["fullscreen"]:
+            self._fit_window_to_dpi()   # після повного екрана вікно повертається до 1280×720
         self.settings.save()
 
     def loop(self):
