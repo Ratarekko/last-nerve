@@ -213,124 +213,149 @@ class BattleScene(Scene):
         return (v.rect.centerx, v.rect.centery)
 
     def process_events(self):
+        """Показує наслідки подій бою: цифри, частинки, звуки, тряску.
+
+        Кожен тип події з `battle.events` обробляє свій метод `_on_<тип>`.
+        Події без такого методу (наприклад, `exhaust`) нічого не показують.
+        """
         b = self.battle
         for ev in b.events:
-            t = ev["type"]
-            if t == "progress":
-                e = ev["target"]
-                p = self.enemy_center(e)
-                v = self.eviews.get(e.uid)
-                if ev["amount"] > 0:
-                    self.fx.text(p, str(ev["amount"]), theme.PROGRESS, 40 + min(20, ev["amount"]))
-                    self.fx.burst(p, theme.PAPER_LIGHT, 10, 260)
-                    audio.play("hit")
-                    if v:
-                        v.flash = 1.0
-                        v.offset = 18
-                    if ev["amount"] >= 15:
-                        self.app.shake(6, 0.2)
-                if ev["blocked"] > 0:
-                    self.fx.text((p[0] + 40, p[1] - 30), f"−{ev['blocked']}", theme.EXCUSE, 26)
-                    audio.play("block", 0.7)
-            elif t == "stress":
-                p = (PLAYER_POS[0], PLAYER_POS[1] - 130)
-                if ev["amount"] > 0:
-                    self.fx.text(p, f"−{ev['amount']}", theme.NERVES, 40 + min(20, ev["amount"]))
-                    self.fx.burst(p, theme.NERVES, 12, 240)
-                    audio.play("hurt")
-                    self.player_flash = 1.0
-                    self.app.shake(4 + min(10, ev["amount"] / 2), 0.25)
-                if ev["blocked"] > 0:
-                    self.fx.text((p[0] + 50, p[1] - 30), f"відмазка −{ev['blocked']}", theme.EXCUSE, 24)
-                    audio.play("block")
-            elif t == "self_damage":
-                p = (PLAYER_POS[0], PLAYER_POS[1] - 130)
-                self.fx.text(p, f"−{ev['amount']}", theme.NERVES, 36)
-                self.player_flash = 1.0
-            elif t == "block":
-                who = ev["target"]
-                if who is b.player:
-                    p = (PLAYER_POS[0], PLAYER_POS[1] - 100)
-                else:
-                    p = self.enemy_center(who)
-                self.fx.text(p, f"+{ev['amount']}", theme.EXCUSE, 30)
-                self.fx.burst(p, theme.EXCUSE, 8, 160, gravity=0)
-                audio.play("block", 0.6)
-            elif t == "status":
-                who = ev["target"]
-                sid = ev["status"]
-                if ev["amount"] == 0 or (sid == "inspiration" and ev["amount"] < 0):
-                    continue
-                p = (PLAYER_POS[0], PLAYER_POS[1] - 180) if who is b.player else self.enemy_center(who)
-                st = STATUSES[sid]
-                sign = "+" if ev["amount"] > 0 else ""
-                bad = (st["kind"] == "debuff") == (who is b.player)
-                self.fx.text((p[0], p[1] - 40), f"{st['name']} {sign}{ev['amount']}",
-                             (255, 150, 150) if bad else (170, 240, 170), 24, 1.2, -40)
-                audio.play("debuff" if st["kind"] == "debuff" else "buff", 0.7)
-            elif t == "enemy_dead":
-                e = ev["target"]
-                p = self.enemy_center(e)
-                self.fx.paper_burst(p, 30)
-                audio.play("kill")
-                if ev.get("fled"):
-                    self.fx.text(p, "Пішло!", theme.CHALK, 28)
-            elif t == "phase":
-                e = ev["target"]
-                p = self.enemy_center(e)
-                self.fx.paper_burst(p, 40)
-                self.app.shake(10, 0.4)
-                audio.play("boss")
-                self.show_banner(f"Фаза: {ev['name']}", e.name, 1.6)
-                v = self.eviews.get(e.uid)
-                if v:
-                    v.hp = e.hp
-            elif t == "summon":
-                e = ev["target"]
-                self._layout_enemies()
-                self.fx.text((self.eviews[e.uid].tx, 200), e.name, theme.CHALK, 22)
-                audio.play("buff")
-            elif t == "heal":
-                if ev["amount"] > 0:
-                    self.fx.text((PLAYER_POS[0], PLAYER_POS[1] - 140), f"+{ev['amount']}", theme.GOOD, 36)
-                    audio.play("heal")
-            elif t == "enemy_heal":
-                if ev["amount"] > 0:
-                    self.fx.text(self.enemy_center(ev["target"]), f"+{ev['amount']}", theme.GOOD, 32)
-                    audio.play("heal", 0.6)
-            elif t == "money":
-                sign = "+" if ev["amount"] > 0 else ""
-                self.fx.text((370, 80), f"{sign}{ev['amount']} ₴", theme.MONEY, 28)
-                audio.play("coin")
-            elif t == "relic":
-                self.topbar.flash_relic(ev["relic"])
-            elif t == "shuffle":
-                self.fx.text((DRAW_POS[0] + 40, DRAW_POS[1] - 70), "Перемішано", theme.CHALK, 22)
-                audio.play("shuffle")
-            elif t == "card_added":
-                name = ev["card"].name
-                pos = {"hand": (640, 520), "draw": (DRAW_POS[0] + 80, DRAW_POS[1] - 90)}.get(
-                    ev["pile"], (DISCARD_POS[0] - 80, DISCARD_POS[1] - 90))
-                self.fx.text(pos, f"+ «{name}»", (220, 190, 250), 22, 1.6, -30)
-            elif t == "energy":
-                sign = "+" if ev["amount"] > 0 else ""
-                self.fx.text((95, 480), f"{sign}{ev['amount']}", theme.ENERGY, 30)
-            elif t == "trigger":
-                self.fx.text(self.enemy_center(ev["target"]), STATUSES[ev["status"]]["name"] + "!", theme.ACCENT, 26)
-            elif t == "hand_full":
-                self.fx.text((640, 480), "Рука повна", theme.CHALK, 26)
-            elif t == "enemy_move":
-                e = ev["source"]
-                v = self.eviews.get(e.uid)
-                if v:
-                    self.fx.text((v.x, v.rect.y - 50), ev["move"]["name"], theme.WHITE, 22, 1.4, -20)
-            elif t == "exhaust":
-                pass
-            elif t in ("victory", "defeat"):
-                self.on_battle_end(t == "victory")
+            handler = getattr(self, "_on_" + ev["type"], None)
+            if handler:
+                handler(ev)
         b.events.clear()
         self.sync()
         self._layout_enemies()
+
+    @staticmethod
+    def _signed(n):
+        return f"+{n}" if n > 0 else str(n)
+
+    def _player_point(self, dy):
+        return (PLAYER_POS[0], PLAYER_POS[1] - dy)
+
+    def _target_point(self, who, player_dy):
+        return self._player_point(player_dy) if who is self.battle.player else self.enemy_center(who)
+
+    def _on_progress(self, ev):
+        e = ev["target"]
+        p = self.enemy_center(e)
+        if ev["amount"] > 0:
+            self.fx.text(p, str(ev["amount"]), theme.PROGRESS, 40 + min(20, ev["amount"]))
+            self.fx.burst(p, theme.PAPER_LIGHT, 10, 260)
+            audio.play("hit")
+            v = self.eviews.get(e.uid)
+            if v:
+                v.flash = 1.0
+                v.offset = 18
+            if ev["amount"] >= 15:
+                self.app.shake(6, 0.2)
+        if ev["blocked"] > 0:
+            self.fx.text((p[0] + 40, p[1] - 30), f"−{ev['blocked']}", theme.EXCUSE, 26)
+            audio.play("block", 0.7)
+
+    def _on_stress(self, ev):
+        p = self._player_point(130)
+        if ev["amount"] > 0:
+            self.fx.text(p, f"−{ev['amount']}", theme.NERVES, 40 + min(20, ev["amount"]))
+            self.fx.burst(p, theme.NERVES, 12, 240)
+            audio.play("hurt")
+            self.player_flash = 1.0
+            self.app.shake(4 + min(10, ev["amount"] / 2), 0.25)
+        if ev["blocked"] > 0:
+            self.fx.text((p[0] + 50, p[1] - 30), f"відмазка −{ev['blocked']}", theme.EXCUSE, 24)
+            audio.play("block")
+
+    def _on_self_damage(self, ev):
+        self.fx.text(self._player_point(130), f"−{ev['amount']}", theme.NERVES, 36)
+        self.player_flash = 1.0
+
+    def _on_block(self, ev):
+        p = self._target_point(ev["target"], 100)
+        self.fx.text(p, f"+{ev['amount']}", theme.EXCUSE, 30)
+        self.fx.burst(p, theme.EXCUSE, 8, 160, gravity=0)
+        audio.play("block", 0.6)
+
+    def _on_status(self, ev):
+        who, sid, amount = ev["target"], ev["status"], ev["amount"]
+        # витрату натхнення не показуємо: воно тане щоходу саме
+        if amount == 0 or (sid == "inspiration" and amount < 0):
+            return
+        p = self._target_point(who, 180)
+        st = STATUSES[sid]
+        bad = (st["kind"] == "debuff") == (who is self.battle.player)
+        self.fx.text((p[0], p[1] - 40), f"{st['name']} {self._signed(amount)}",
+                     (255, 150, 150) if bad else (170, 240, 170), 24, 1.2, -40)
+        audio.play("debuff" if st["kind"] == "debuff" else "buff", 0.7)
+
+    def _on_enemy_dead(self, ev):
+        p = self.enemy_center(ev["target"])
+        self.fx.paper_burst(p, 30)
+        audio.play("kill")
+        if ev.get("fled"):
+            self.fx.text(p, "Пішло!", theme.CHALK, 28)
+
+    def _on_phase(self, ev):
+        e = ev["target"]
+        self.fx.paper_burst(self.enemy_center(e), 40)
+        self.app.shake(10, 0.4)
+        audio.play("boss")
+        self.show_banner(f"Фаза: {ev['name']}", e.name, 1.6)
+        v = self.eviews.get(e.uid)
+        if v:
+            v.hp = e.hp
+
+    def _on_summon(self, ev):
+        e = ev["target"]
+        self._layout_enemies()
+        self.fx.text((self.eviews[e.uid].tx, 200), e.name, theme.CHALK, 22)
+        audio.play("buff")
+
+    def _on_heal(self, ev):
+        if ev["amount"] > 0:
+            self.fx.text(self._player_point(140), f"+{ev['amount']}", theme.GOOD, 36)
+            audio.play("heal")
+
+    def _on_enemy_heal(self, ev):
+        if ev["amount"] > 0:
+            self.fx.text(self.enemy_center(ev["target"]), f"+{ev['amount']}", theme.GOOD, 32)
+            audio.play("heal", 0.6)
+
+    def _on_money(self, ev):
+        self.fx.text((370, 80), f"{self._signed(ev['amount'])} ₴", theme.MONEY, 28)
+        audio.play("coin")
+
+    def _on_relic(self, ev):
+        self.topbar.flash_relic(ev["relic"])
+
+    def _on_shuffle(self, ev):
+        self.fx.text((DRAW_POS[0] + 40, DRAW_POS[1] - 70), "Перемішано", theme.CHALK, 22)
+        audio.play("shuffle")
+
+    def _on_card_added(self, ev):
+        pos = {"hand": (640, 520), "draw": (DRAW_POS[0] + 80, DRAW_POS[1] - 90)}.get(
+            ev["pile"], (DISCARD_POS[0] - 80, DISCARD_POS[1] - 90))
+        self.fx.text(pos, f"+ «{ev['card'].name}»", (220, 190, 250), 22, 1.6, -30)
+
+    def _on_energy(self, ev):
+        self.fx.text((95, 480), self._signed(ev["amount"]), theme.ENERGY, 30)
+
+    def _on_trigger(self, ev):
+        self.fx.text(self.enemy_center(ev["target"]), STATUSES[ev["status"]]["name"] + "!", theme.ACCENT, 26)
+
+    def _on_hand_full(self, ev):
+        self.fx.text((640, 480), "Рука повна", theme.CHALK, 26)
+
+    def _on_enemy_move(self, ev):
+        v = self.eviews.get(ev["source"].uid)
+        if v:
+            self.fx.text((v.x, v.rect.y - 50), ev["move"]["name"], theme.WHITE, 22, 1.4, -20)
+
+    def _on_victory(self, ev):
+        self.on_battle_end(True)
+
+    def _on_defeat(self, ev):
+        self.on_battle_end(False)
 
     def show_banner(self, text, sub=None, time=1.2):
         self.banner = [text, sub, time * self.speed, time * self.speed]
