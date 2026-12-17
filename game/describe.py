@@ -1,4 +1,4 @@
-from game.combat.statuses import STATUSES
+from game.combat.statuses import STATUSES, status_desc
 
 TIER_NAMES = {"normal": "Звичайне завдання", "elite": "Модульна (еліта)", "boss": "Бос глави",
               "minion": "Підкріплення"}
@@ -78,7 +78,7 @@ def pattern_text(phase):
 
 
 def statuses_text(statuses):
-    return [f"{STATUSES[s]['name']} {v}: " + STATUSES[s]["desc"].format(v=v) for s, v in statuses.items()]
+    return [f"{STATUSES[s]['name']} {v}: " + status_desc(s, v) for s, v in statuses.items()]
 
 
 def enemy_sections(data, content, hp_mult=1.0):

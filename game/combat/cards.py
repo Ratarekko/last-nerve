@@ -1,19 +1,11 @@
 import itertools
 
-from game.combat.statuses import STATUSES
+from game.combat.statuses import STATUSES, accusative
+from game.text import nerves, plural
 
 _uid = itertools.count(1)
 
 PILE_NAMES = {"hand": "руку", "draw": "колоду добору", "discard": "відбій"}
-
-
-def plural(n, one, few, many):
-    n = abs(n)
-    if n % 10 == 1 and n % 100 != 11:
-        return one
-    if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
-        return few
-    return many
 
 
 class Card:
@@ -150,16 +142,16 @@ def describe_effect(e, battle=None, target=None):
         st = STATUSES[e["status"]]["name"]
         who = e.get("target", "self")
         if who == "self":
-            return f"Отримай {v} {st}."
+            return f"Отримай {accusative(e['status'])} {v}."
         if who == "all":
             return f"Усім завданням: {st} {v}."
         return f"Завданню: {st} {v}."
     if t == "self_damage":
-        return f"Втрачаєш {v} нервів."
+        return f"Втрачаєш {nerves(v)}."
     if t == "heal":
-        return f"Відновлюєш {v} нервів."
+        return f"Відновлюєш {nerves(v)}."
     if t == "remove_status":
-        return f"Знімає {STATUSES[e['status']]['name']}."
+        return f"Знімає {accusative(e['status'])}."
     if t == "add_card":
         from game import content
         name = content.get().cards[e["card"]]["name"]
@@ -173,7 +165,8 @@ def describe_effect(e, battle=None, target=None):
     if t == "lose_energy":
         return f"−{v} енергії."
     if t == "next_turn":
-        return "Наступного ходу: " + " ".join(describe_effect(x) for x in e["effects"]).lower()
+        text = " ".join(describe_effect(x) for x in e["effects"])
+        return "Наступного ходу: " + text[:1].lower() + text[1:]
     if t == "exhaust_curses":
         return "Знищує всі прокляття в руці."
     if t == "double_excuse":

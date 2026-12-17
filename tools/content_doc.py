@@ -10,7 +10,7 @@ sys.path.insert(0, ROOT)
 
 from engine.theme import CARD_TYPE_NAMES, RARITY_NAMES  # noqa: E402
 from game.combat.cards import Card  # noqa: E402
-from game.combat.statuses import STATUSES  # noqa: E402
+from game.combat.statuses import STATUSES, status_desc  # noqa: E402
 from game.content import Content  # noqa: E402
 
 TIERS = {"normal": "Звичайний", "elite": "Елітний", "boss": "Бос", "minion": "Помічник"}
@@ -63,8 +63,8 @@ def main():
     out.append("")
 
     out += ["## Статуси", "", "| Статус | Тип | Дія |", "| --- | --- | --- |"]
-    for s in STATUSES.values():
-        out.append(f"| {s['name']} | {'позитивний' if s['kind'] == 'buff' else 'негативний'} | {s['desc'].format(v='N')} |")
+    for sid, s in STATUSES.items():
+        out.append(f"| {s['name']} | {'позитивний' if s['kind'] == 'buff' else 'негативний'} | {status_desc(sid, 'N')} |")
     out.append("")
 
     out += [f"## Речі в рюкзаку ({len(c.relics)})", "", "| Річ | Рідкість | Ефект |", "| --- | --- | --- |"]

@@ -7,6 +7,7 @@ from engine.scene import Scene
 from game import art
 from game.combat.cards import Card
 from game.scenes.common import CardPickScene, TopBar
+from game.text import nerves
 
 GREETINGS = [
     "Чого бажаєте? Пиріжки закінчились, але є дещо цікавіше.",
@@ -157,7 +158,7 @@ class ShopScene(Scene):
         return False
 
     SERVICES = {
-        "lunch": ("food", "Комплексний обід", "Відновлює {heal} нервів. Раз за асортимент."),
+        "lunch": ("food", "Комплексний обід", "Відновлює {heal}. Раз за асортимент."),
         "tutor": ("chat", "Репетитор", "Покращує обрану карту і всі її копії."),
         "remove": ("trash", "Видалити карту", "Прибирає одну карту з колоди. Кожного разу дорожче."),
     }
@@ -187,7 +188,7 @@ class ShopScene(Scene):
             if r.collidepoint(self.mouse) and not self.service_used(kind):
                 self.hover = (kind, 0)
                 _, name, desc = self.SERVICES[kind]
-                self.tooltip = (name, desc.format(heal=self.run.lunch()[1]))
+                self.tooltip = (name, desc.format(heal=nerves(self.run.lunch()[1])))
 
     def draw(self, surf):
         surf.blit(art.notebook_background(), (0, 0))

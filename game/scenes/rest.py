@@ -6,6 +6,7 @@ from engine import audio, icons, theme, ui
 from engine.scene import Scene
 from game import art, flow
 from game.scenes.common import CardPickScene, TopBar
+from game.text import nerves
 
 
 SLEEP_LINES = [
@@ -26,7 +27,7 @@ class RestScene(Scene):
         heal = self.run.rest_heal_amount()
         can_up = bool(self.run.upgradable_indices())
         self.sleep_btn = ui.Button((330, 470, 280, 70), "Виспатися", self.sleep, "good", 26,
-                                   sub=f"+{heal} нервів")
+                                   sub=f"+{nerves(heal)}")
         self.prep_btn = ui.Button((670, 470, 280, 70), "Підготуватися", self.prepare, "primary", 26,
                                   sub="покращити карту (усі копії)", enabled=can_up)
         self.leave_btn = ui.Button((theme.WIDTH // 2 - 110, 620, 220, 50), "Далі", lambda: flow.to_map(app),

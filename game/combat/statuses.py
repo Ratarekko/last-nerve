@@ -1,12 +1,14 @@
+from game.text import nerves
+
 STATUSES = {
     # гравець
     "caffeine": {"name": "Кофеїн", "icon": "coffee", "kind": "buff", "decay": True,
                  "desc": "+2 до прогресу кожної карти. Коли закінчується – Втома."},
     "focus": {"name": "Фокус", "icon": "target", "kind": "buff", "decay": False,
               "desc": "+{v} до прогресу кожної карти до кінця бою."},
-    "fatigue": {"name": "Втома", "icon": "zzz", "kind": "debuff", "decay": True,
+    "fatigue": {"name": "Втома", "acc": "Втому", "icon": "zzz", "kind": "debuff", "decay": True,
                 "desc": "Прогрес менший на 25%. Ходів: {v}."},
-    "panic": {"name": "Паніка", "icon": "exclaim", "kind": "debuff", "decay": True,
+    "panic": {"name": "Паніка", "acc": "Паніку", "icon": "exclaim", "kind": "debuff", "decay": True,
               "desc": "Отримуєш на 50% більше стресу. Ходів: {v}."},
     "inspiration": {"name": "Натхнення", "icon": "bulb", "kind": "buff", "decay": False,
                     "desc": "Наступна карта розігрується двічі (зарядів: {v})."},
@@ -20,12 +22,21 @@ STATUSES = {
     "approaching": {"name": "Наближення", "icon": "clock", "kind": "buff", "decay": False,
                     "desc": "Наприкінці кожного ходу отримує {v} Тиску."},
     "pedant": {"name": "Педантизм", "icon": "ruler", "kind": "buff", "decay": False,
-               "desc": "Коли граєш Навичку, втрачаєш {v} нервів."},
+               "desc": "Коли граєш Навичку, втрачаєш {nerves}."},
     "antiplagiat": {"name": "Антиплагіат", "icon": "plagiarism", "kind": "buff", "decay": False,
-                    "desc": "Коли граєш «шпаргалку», отримуєш 2 Паніки і втрачаєш {v} нервів."},
+                    "desc": "Коли граєш «шпаргалку», отримуєш 2 Паніки і втрачаєш {nerves}."},
 }
 
 
-def describe(sid, value):
+def accusative(sid):
+    """Назва статусу після «отримай», «знімає»: Втому, Паніку."""
     s = STATUSES[sid]
-    return s["name"], s["desc"].format(v=value)
+    return s.get("acc", s["name"])
+
+
+def status_desc(sid, value):
+    return STATUSES[sid]["desc"].format(v=value, nerves=nerves(value))
+
+
+def describe(sid, value):
+    return STATUSES[sid]["name"], status_desc(sid, value)

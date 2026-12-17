@@ -1,3 +1,6 @@
+from game.text import nerves
+
+
 def choice_available(run, choice):
     req = choice.get("require", {})
     if run.money < req.get("money", 0):
@@ -14,10 +17,10 @@ def apply_ops(run, ops):
         if kind == "nerves":
             if op["value"] >= 0:
                 run.heal(op["value"])
-                log.append(f"+{op['value']} нервів")
+                log.append(f"+{nerves(op['value'])}")
             else:
                 run.damage(-op["value"])
-                log.append(f"{op['value']} нервів")
+                log.append(f"−{nerves(-op['value'])}")
                 if run.nerves <= 0:
                     run.nerves = 1   # подія не вбиває – лише залишає на межі
         elif kind == "max_nerves":

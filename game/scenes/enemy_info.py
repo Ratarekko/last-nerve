@@ -3,7 +3,7 @@ import pygame
 from engine import assets, theme, ui
 from engine.scene import Scene
 from game import art, describe
-from game.combat.statuses import STATUSES
+from game.combat.statuses import STATUSES, status_desc
 
 KIND_TITLES = {"battle": "Сьогодні на парі", "elite": "Модульна! Сьогодні на парі", "boss": "Бос глави"}
 
@@ -70,7 +70,7 @@ class EnemyInfoScene(Scene):
         if e.statuses:
             for sid, v in e.statuses.items():
                 st = STATUSES[sid]
-                out.append((f"{st['name']} {v}: " + st["desc"].format(v=v), 16,
+                out.append((f"{st['name']} {v}: " + status_desc(sid, v), 16,
                             theme.BAD if st["kind"] == "buff" else theme.GOOD, True))
         if e.intent:
             txt = describe.move_text(e.intent, content, lambda v: b.calc_stress(v, e))

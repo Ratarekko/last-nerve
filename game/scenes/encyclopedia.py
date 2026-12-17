@@ -7,9 +7,10 @@ from engine.scene import Scene
 from game import art, describe
 from game.combat.cards import Card
 from game.combat.enemy import Enemy
-from game.combat.statuses import STATUSES
+from game.combat.statuses import STATUSES, status_desc
 from game.map.generator import NODE_NAMES
 from game.scenes.common import CardGrid, draw_node_icon
+from game.text import nerves
 
 RULES = [
     ("Мета", "Пройди чотири курси (глави) і захисти диплом. Кожна глава – шлях із розвилками, наприкінці бос. "
@@ -249,8 +250,8 @@ class EncyclopediaScene(Scene):
     def build_statuses(self):
         entries = [("header", "Статуси")]
         kinds = {"buff": "Посилення", "debuff": "Ослаблення"}
-        for st in STATUSES.values():
-            desc = st["desc"].format(v="N")
+        for sid, st in STATUSES.items():
+            desc = status_desc(sid, "N")
             decay = "Зменшується на 1 щоходу." if st["decay"] else "Діє до кінця бою."
             entries.append(("entry", (self.icon(st["icon"], 60), st["name"], kinds[st["kind"]],
                                       [(desc, 17, theme.INK), (decay, 16, theme.INK_SOFT)])))
@@ -279,7 +280,7 @@ class EncyclopediaScene(Scene):
         entries.append(("entry", (self.icon("food", 70), "Буфет", "Кнопка на карті глави (B)", [
             (f"Карти: звичайна ~{shop['card']['common']} ₴, незвичайна ~{shop['card']['uncommon']} ₴, рідкісна "
              f"~{shop['card']['rare']} ₴. Речі: {shop['relic'][0]}–{shop['relic'][1]} ₴.", 17, theme.INK),
-            (f"Комплексний обід: {shop['lunch_price']} ₴, +{shop['lunch_heal']} нервів. Репетитор: від "
+            (f"Комплексний обід: {shop['lunch_price']} ₴, +{nerves(shop['lunch_heal'])}. Репетитор: від "
              f"{shop['tutor']} ₴, покращує карту з усіма копіями. Видалення карти: від {shop['remove']} ₴.",
              17, theme.INK),
             ("Кожна послуга – раз на асортимент. Асортимент оновлюється після кожного бою.", 16, theme.INK_SOFT),
